@@ -1,5 +1,5 @@
 -- Run in a client Lua/Luau runtime that provides Roblox API, HTTP and a compiler.
-local repository = "https://raw.githubusercontent.com/kozlodergit/VLG/main/"
+local repository = "https://raw.githubusercontent.com/kozlodergit/mylibend/main/"
 local compiler = loadstring
 assert(type(compiler) == "function", "This runtime needs a Luau compiler")
 local function httpGet(url)
