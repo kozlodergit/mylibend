@@ -108,7 +108,8 @@ Library.Templates = {
         NotifySide = "Right", ShowCustomCursor = false, Glow = false, Shadow = false,
         Gradient = true, BackgroundVideo = nil, FullscreenBackground = false,
         Font = Enum.Font.Gotham, ToggleKeybind = Enum.KeyCode.RightShift, ShowMobileButtons = true,
-        UnlockMouseWhileOpen = false, EnableSidebarResize = false, EnableCompacting = true,
+        UnlockMouseWhileOpen = false, RightClickButtons = true, ActivateButtonKeybind = Enum.KeyCode.P,
+        EnableSidebarResize = false, EnableCompacting = true,
         MinSidebarWidth = 145, SidebarCompactWidth = 58, BackgroundImage = nil,
         Animations = { ButtonClick = true, TabTransition = true, SubTabUnderline = true },
         TabTransitionTime = .16, TabSwipeOffset = 60, TabSwipeFrom = "Content", TabButtonsStyle = "Pill" },
@@ -727,6 +728,20 @@ function Window:_Call(callback, ...)
     if not ok then warn("[VLG callback] " .. tostring(err)) end
 end
 
+function Window:ActivateButton(button)
+    button = button or self._hoveredButton or self._selectedButton
+    if self.Destroyed or not self.Visible or typeof(button) ~= "Instance" or not button:IsA("GuiButton") then
+        return false
+    end
+    local belongsToWindow = button:IsDescendantOf(self.Screen)
+        or (self.Surface and button:IsDescendantOf(self.Surface))
+    if not button.Parent or not belongsToWindow or not button.Visible or not button.Interactable then
+        return false
+    end
+    local ok = pcall(function() button:Activate() end)
+    return ok
+end
+
 function Window:_Bind(object, property, token)
     local bindings = self._bindings[object]
     if not bindings then bindings = {}; self._bindings[object] = bindings end
@@ -885,6 +900,23 @@ function Window:_Button(owner, parent, name, text, plain)
             end
         end)
     end
+    connect(owner, button.MouseEnter, function()
+        self._hoveredButton = button
+    end)
+    connect(owner, button.MouseLeave, function()
+        if self._hoveredButton == button then self._hoveredButton = nil end
+    end)
+    connect(owner, button.SelectionGained, function()
+        self._selectedButton = button
+    end)
+    connect(owner, button.SelectionLost, function()
+        if self._selectedButton == button then self._selectedButton = nil end
+    end)
+    connect(owner, button.InputBegan, function(input)
+        if self.Config.RightClickButtons ~= false and input.UserInputType == Enum.UserInputType.MouseButton2 then
+            self:ActivateButton(button)
+        end
+    end)
     return button
 end
 
@@ -2730,12 +2762,18 @@ function Library:CreateWindow(config)
     connect(selfWindow, UserInputService.InputBegan, function(input, processed)
         Library.IsRobloxFocused = true
         if selfWindow._capturingKey or selfWindow._capturedInput == input then return end
+        if UserInputService:GetFocusedTextBox() then return end
+        local activateButtonKey = keyCode(config.ActivateButtonKeybind)
+        if activateButtonKey and input.KeyCode == activateButtonKey then
+            selfWindow:ActivateButton()
+            return
+        end
         if input.KeyCode == Enum.KeyCode.Escape and selfWindow._placing then
             selfWindow._placing = false
             selfWindow:Notify("Выбор поверхности отменён")
             return
         end
-        if processed or UserInputService:GetFocusedTextBox() then return end
+        if processed then return end
         local toggleKey = selfWindow.ToggleKeybind
         local minimizeKey = keyCode(config.MinimizeKeybind)
         local searchKey = keyCode(config.SearchKeybind)
