@@ -1,0 +1,8 @@
+graphify-out/
+.tools/
+*.rbxl
+*.rbxl.lock
+*.rbxlx
+test-results.local.json
+ExoraConfigs/
+VLGConfigs/
