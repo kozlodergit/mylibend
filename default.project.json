@@ -1,0 +1,25 @@
+{
+  "name": "VLG",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "VLG": { "$path": "Library.lua" },
+      "VLGPackage": {
+        "$className": "Folder",
+        "Library": { "$path": "examples/LibraryAlias.module.lua" },
+        "Loader": { "$path": "Loader.lua" },
+        "Example": { "$path": "Example.lua" },
+        "Tests": { "$path": "tests/Studio.spec.luau" },
+        "addons": { "$path": "addons" }
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "VLGExample": { "$path": "examples/Studio.client.luau" }
+      }
+    }
+  }
+}
