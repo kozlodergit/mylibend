@@ -1,0 +1,7 @@
+{
+  "SchemaVersion": 1,
+  "Title": "VLG",
+  "Message": "Menu data loaded from GitHub. Edit data/menu.json to change this text and the dropdown choices.",
+  "Accent": "46AEFF",
+  "Choices": ["Default", "Quiet", "Compact"]
+}
